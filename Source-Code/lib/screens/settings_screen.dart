@@ -20,6 +20,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _alertsEnabled = true;
 
   Future<void> _editProfile() async {
+    final formKey = GlobalKey<FormState>();
     final nameController = TextEditingController(text: _userName);
     final roleController = TextEditingController(text: _userRole);
 
@@ -27,25 +28,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Edit Profile'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(
-                labelText: 'Full Name',
-                prefixIcon: Icon(Icons.person_outline_rounded),
+        content: Form(
+          key: formKey,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Full Name',
+                  prefixIcon: Icon(Icons.person_outline_rounded),
+                ),
+                validator: (value) {
+                  final text = value?.trim() ?? '';
+                  if (text.isEmpty) return 'Name is required';
+                  if (text.length < 2) {
+                    return 'Name must be at least 2 characters';
+                  }
+                  return null;
+                },
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: roleController,
-              decoration: const InputDecoration(
-                labelText: 'Role / Title',
-                prefixIcon: Icon(Icons.badge_outlined),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: roleController,
+                decoration: const InputDecoration(
+                  labelText: 'Role / Title',
+                  prefixIcon: Icon(Icons.badge_outlined),
+                ),
+                validator: (value) => (value == null || value.trim().isEmpty)
+                    ? 'Role is required'
+                    : null,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -53,7 +69,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.of(context).pop(true);
+              }
+            },
             child: const Text('Save'),
           ),
         ],
@@ -62,11 +82,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (saved == true && mounted) {
       setState(() {
-        final newName = nameController.text.trim();
-        final newRole = roleController.text.trim();
-        if (newName.isNotEmpty) _userName = newName;
-        if (newRole.isNotEmpty) _userRole = newRole;
+        _userName = nameController.text.trim();
+        _userRole = roleController.text.trim();
       });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Profile updated successfully')),
+      );
     }
     nameController.dispose();
     roleController.dispose();

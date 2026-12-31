@@ -108,7 +108,15 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
   }
 
   void _saveRecord() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Please fix the highlighted fields before saving.'),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+      return;
+    }
 
     final now = DateTime.now();
     const months = [
@@ -161,6 +169,7 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
       ),
       body: Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
@@ -293,9 +302,14 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
                 hintText: 'e.g. North Wall Crack',
                 prefixIcon: Icon(Icons.title_rounded),
               ),
-              validator: (value) => (value == null || value.trim().isEmpty)
-                  ? 'Please enter a title'
-                  : null,
+              validator: (value) {
+                final text = value?.trim() ?? '';
+                if (text.isEmpty) return 'Title is required';
+                if (text.length < 3) {
+                  return 'Title must be at least 3 characters';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -310,9 +324,14 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
                   child: Icon(Icons.description_outlined),
                 ),
               ),
-              validator: (value) => (value == null || value.trim().isEmpty)
-                  ? 'Please enter a description'
-                  : null,
+              validator: (value) {
+                final text = value?.trim() ?? '';
+                if (text.isEmpty) return 'Description is required';
+                if (text.length < 10) {
+                  return 'Please provide at least 10 characters';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -323,9 +342,14 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
                 hintText: 'e.g. Block A · Floor 2',
                 prefixIcon: Icon(Icons.location_on_outlined),
               ),
-              validator: (value) => (value == null || value.trim().isEmpty)
-                  ? 'Please enter a location'
-                  : null,
+              validator: (value) {
+                final text = value?.trim() ?? '';
+                if (text.isEmpty) return 'Location is required';
+                if (text.length < 3) {
+                  return 'Location must be at least 3 characters';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
