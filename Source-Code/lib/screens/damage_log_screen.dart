@@ -1,0 +1,251 @@
+import 'package:material_ui/material_ui.dart';
+
+class DamageRecord {
+  const DamageRecord({
+    required this.title,
+    required this.date,
+    required this.severity,
+    required this.status,
+    required this.location,
+  });
+
+  final String title;
+  final String date;
+  final String severity;
+  final String status;
+  final String location;
+}
+
+class DamageLogScreen extends StatelessWidget {
+  const DamageLogScreen({super.key});
+
+  static const List<DamageRecord> _sampleRecords = [
+    DamageRecord(
+      title: 'North Wall Crack',
+      date: '31 Dec 2026',
+      severity: 'High',
+      status: 'Open',
+      location: 'Block A · Floor 2',
+    ),
+    DamageRecord(
+      title: 'Roof Water Seepage',
+      date: '29 Dec 2026',
+      severity: 'Medium',
+      status: 'In Progress',
+      location: 'Main Terrace',
+    ),
+    DamageRecord(
+      title: 'Window Frame Dent',
+      date: '26 Dec 2026',
+      severity: 'Low',
+      status: 'Resolved',
+      location: 'Room 104',
+    ),
+    DamageRecord(
+      title: 'Corridor Tile Chip',
+      date: '22 Dec 2026',
+      severity: 'Low',
+      status: 'Resolved',
+      location: 'Ground Floor Hall',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Damage Log',
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.3,
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 16),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                '${_sampleRecords.length} Records',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.onPrimaryContainer,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        itemCount: _sampleRecords.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        itemBuilder: (context, index) {
+          return _DamageRecordCard(record: _sampleRecords[index]);
+        },
+      ),
+    );
+  }
+}
+
+class _DamageRecordCard extends StatelessWidget {
+  const _DamageRecordCard({required this.record});
+
+  final DamageRecord record;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final (severityBg, severityFg, severityIcon) = switch (record.severity) {
+      'High' => (
+          colors.errorContainer,
+          colors.onErrorContainer,
+          Icons.priority_high_rounded,
+        ),
+      'Medium' => (
+          colors.tertiaryContainer,
+          colors.onTertiaryContainer,
+          Icons.warning_amber_rounded,
+        ),
+      _ => (
+          colors.secondaryContainer,
+          colors.onSecondaryContainer,
+          Icons.check_circle_outline_rounded,
+        ),
+    };
+
+    final (statusBg, statusFg) = switch (record.status) {
+      'Open' => (colors.errorContainer, colors.onErrorContainer),
+      'In Progress' => (colors.primaryContainer, colors.onPrimaryContainer),
+      _ => (colors.secondaryContainer, colors.onSecondaryContainer),
+    };
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: severityBg,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(severityIcon, color: severityFg, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        record.title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colors.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        record.location,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: colors.onSurfaceVariant,
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                _Badge(
+                  icon: Icons.calendar_today_rounded,
+                  label: record.date,
+                  backgroundColor: colors.surfaceContainerHighest,
+                  foregroundColor: colors.onSurfaceVariant,
+                ),
+                _Badge(
+                  icon: Icons.speed_rounded,
+                  label: 'Severity: ${record.severity}',
+                  backgroundColor: severityBg,
+                  foregroundColor: severityFg,
+                ),
+                _Badge(
+                  icon: Icons.flag_rounded,
+                  label: record.status,
+                  backgroundColor: statusBg,
+                  foregroundColor: statusFg,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({
+    required this.icon,
+    required this.label,
+    required this.backgroundColor,
+    required this.foregroundColor,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color backgroundColor;
+  final Color foregroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: foregroundColor),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: foregroundColor,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
