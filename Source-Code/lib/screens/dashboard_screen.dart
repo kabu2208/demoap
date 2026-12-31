@@ -245,6 +245,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     icon: Icons.analytics_rounded,
                     accentColor: colors.primary,
                     containerColor: colors.primaryContainer,
+                    onTap: widget.onViewHistory ?? widget.onCalculate,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -256,6 +257,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     icon: Icons.report_problem_rounded,
                     accentColor: colors.tertiary,
                     containerColor: colors.tertiaryContainer,
+                    onTap: widget.onViewHistory ?? widget.onCalculate,
                   ),
                 ),
               ],
@@ -274,6 +276,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     icon: Icons.verified_rounded,
                     accentColor: colors.secondary,
                     containerColor: colors.secondaryContainer,
+                    onTap: widget.onViewHistory ?? widget.onCalculate,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -492,6 +495,7 @@ class _StatCard extends StatelessWidget {
     required this.icon,
     required this.accentColor,
     required this.containerColor,
+    this.onTap,
   });
 
   final String label;
@@ -500,6 +504,7 @@ class _StatCard extends StatelessWidget {
   final IconData icon;
   final Color accentColor;
   final Color containerColor;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -508,8 +513,11 @@ class _StatCard extends StatelessWidget {
 
     return Card(
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -547,6 +555,7 @@ class _StatCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

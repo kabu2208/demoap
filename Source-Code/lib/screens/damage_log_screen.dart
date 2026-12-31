@@ -246,8 +246,7 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
     );
   }
 
-  Future<void> _confirmDelete(int index) async {
-    final record = _records[index];
+  Future<bool> _confirmDeleteDialog(DamageRecord record) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -271,18 +270,27 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
         ],
       ),
     );
+    return confirmed == true;
+  }
 
-    if (confirmed == true && mounted) {
-      if (record.id != null) {
-        try {
-          await DamageDatabase.instance.deleteRecord(record.id!);
-        } catch (_) {}
-      }
-      if (!mounted) return;
-      setState(() => _records.removeAt(index));
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Deleted "${record.title}"')),
-      );
+  Future<void> _deleteRecordAt(int index) async {
+    final record = _records[index];
+    if (record.id != null) {
+      try {
+        await DamageDatabase.instance.deleteRecord(record.id!);
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    setState(() => _records.removeAt(index));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Deleted "${record.title}"')),
+    );
+  }
+
+  Future<void> _confirmDelete(int index) async {
+    final confirmed = await _confirmDeleteDialog(_records[index]);
+    if (confirmed && mounted) {
+      await _deleteRecordAt(index);
     }
   }
 
@@ -438,6 +446,22 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
                             ),
                             textAlign: TextAlign.center,
                           ),
+                          if (_records.isNotEmpty) ...[
+                            const SizedBox(height: 14),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() {
+                                  _searchQuery = '';
+                                  _selectedSeverity = 'All';
+                                  _selectedStatus = 'All';
+                                  _selectedCategory = 'All';
+                                });
+                              },
+                              icon: const Icon(Icons.filter_alt_off_rounded),
+                              label: const Text('Clear Filters'),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -449,12 +473,32 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
                     itemBuilder: (context, index) {
                       final record = filtered[index];
                       final realIndex = _records.indexOf(record);
-                      return _DamageRecordCard(
-                        record: record,
-                        onTap: () => _openDetail(realIndex),
-                        onEdit: () => _openEditForm(realIndex),
-                        onDelete: () => _confirmDelete(realIndex),
-                        onStatusTap: () => _cycleStatus(realIndex),
+                      return Dismissible(
+                        key: ValueKey(
+                          record.id ?? '${record.title}_${record.date}_$realIndex',
+                        ),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 20),
+                          decoration: BoxDecoration(
+                            color: colors.errorContainer,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Icon(
+                            Icons.delete_outline_rounded,
+                            color: colors.onErrorContainer,
+                          ),
+                        ),
+                        confirmDismiss: (_) => _confirmDeleteDialog(record),
+                        onDismissed: (_) => _deleteRecordAt(realIndex),
+                        child: _DamageRecordCard(
+                          record: record,
+                          onTap: () => _openDetail(realIndex),
+                          onEdit: () => _openEditForm(realIndex),
+                          onDelete: () => _confirmDelete(realIndex),
+                          onStatusTap: () => _cycleStatus(realIndex),
+                        ),
                       );
                     },
                   ),
