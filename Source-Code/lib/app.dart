@@ -67,7 +67,15 @@ class _RainWaterAppState extends State<RainWaterApp> {
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
       home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          child: KeyedSubtree(
+            key: ValueKey(_selectedIndex),
+            child: destinations[_selectedIndex],
+          ),
+        ),
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(

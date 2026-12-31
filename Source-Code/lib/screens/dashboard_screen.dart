@@ -475,11 +475,16 @@ class _SeverityBar extends StatelessWidget {
         const SizedBox(height: 4),
         ClipRRect(
           borderRadius: BorderRadius.circular(8),
-          child: LinearProgressIndicator(
-            value: ratio,
-            minHeight: 8,
-            color: color,
-            backgroundColor: color.withValues(alpha: 0.14),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(begin: 0, end: ratio),
+            duration: const Duration(milliseconds: 450),
+            curve: Curves.easeOutCubic,
+            builder: (context, animatedValue, _) => LinearProgressIndicator(
+              value: animatedValue,
+              minHeight: 8,
+              color: color,
+              backgroundColor: color.withValues(alpha: 0.14),
+            ),
           ),
         ),
       ],
