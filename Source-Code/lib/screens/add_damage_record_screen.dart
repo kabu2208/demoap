@@ -129,6 +129,7 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
         '${now.day} ${months[now.month - 1]} ${now.year}';
 
     final record = DamageRecord(
+      id: widget.initialRecord?.id,
       title: _titleController.text.trim(),
       date: formattedDate,
       severity: _severity,

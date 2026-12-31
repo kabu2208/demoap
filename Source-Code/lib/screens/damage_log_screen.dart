@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/damage_database.dart';
 import 'add_damage_record_screen.dart';
 import 'damage_detail_screen.dart';
 
 class DamageRecord {
   const DamageRecord({
+    this.id,
     required this.title,
     required this.date,
     required this.severity,
@@ -16,6 +18,7 @@ class DamageRecord {
     this.photoPaths = const [],
   });
 
+  final int? id;
   final String title;
   final String date;
   final String severity;
@@ -109,6 +112,27 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _loadFromDatabase();
+  }
+
+  Future<void> _loadFromDatabase() async {
+    try {
+      final stored = await DamageDatabase.instance.getAllRecords();
+      if (stored.isNotEmpty && mounted) {
+        setState(() {
+          _records
+            ..clear()
+            ..addAll(stored);
+        });
+      }
+    } catch (_) {
+      // Keep default in-memory records on platforms without SQLite support.
+    }
+  }
+
+  @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
@@ -119,9 +143,14 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
       MaterialPageRoute(builder: (_) => const AddDamageRecordScreen()),
     );
     if (newRecord != null && mounted) {
-      setState(() => _records.insert(0, newRecord));
+      DamageRecord saved = newRecord;
+      try {
+        saved = await DamageDatabase.instance.insertRecord(newRecord);
+      } catch (_) {}
+      if (!mounted) return;
+      setState(() => _records.insert(0, saved));
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Saved "${newRecord.title}"')),
+        SnackBar(content: Text('Saved "${saved.title}"')),
       );
     }
   }
@@ -135,11 +164,23 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
     if (!mounted) return;
     if (result == 'delete') {
       final removed = _records[index];
+      if (removed.id != null) {
+        try {
+          await DamageDatabase.instance.deleteRecord(removed.id!);
+        } catch (_) {}
+      }
+      if (!mounted) return;
       setState(() => _records.removeAt(index));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Deleted "${removed.title}"')),
       );
     } else if (result is DamageRecord) {
+      if (result.id != null) {
+        try {
+          await DamageDatabase.instance.updateRecord(result);
+        } catch (_) {}
+      }
+      if (!mounted) return;
       setState(() => _records[index] = result);
     }
   }
@@ -151,6 +192,12 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
       ),
     );
     if (updatedRecord != null && mounted) {
+      if (updatedRecord.id != null) {
+        try {
+          await DamageDatabase.instance.updateRecord(updatedRecord);
+        } catch (_) {}
+      }
+      if (!mounted) return;
       setState(() => _records[index] = updatedRecord);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Updated "${updatedRecord.title}"')),
@@ -185,6 +232,12 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
     );
 
     if (confirmed == true && mounted) {
+      if (record.id != null) {
+        try {
+          await DamageDatabase.instance.deleteRecord(record.id!);
+        } catch (_) {}
+      }
+      if (!mounted) return;
       setState(() => _records.removeAt(index));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Deleted "${record.title}"')),
