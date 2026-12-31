@@ -47,13 +47,12 @@
 ---
 
 ## Key Features
-
-- **<Feature 1 Name>:** `<1–2 line explanation of what it does and why it matters.>`
-- **<Feature 2 Name>:** `<1–2 line explanation.>`
-- **<Feature 3 Name>:** `<1–2 line explanation.>`
-- **<Feature 4 Name>:** `<1–2 line explanation.>`
-- **<Feature 5 Name>:** `<1–2 line explanation.>`
-- **<Feature 6 Name>:** `<1–2 line explanation.>`
+ `<1–2 line explanation of what it does and why it matters.
+`<1–2 line explanation.
+- **<Feature 3 Name>:** `<1–2 line explanation.
+- **<Feature 4 Name>:** `<1–2 line explanation.
+- **<Feature 5 Name>:** `<1–2 line explanation.
+- <Feature 6 Name>:** `<1–2 line explanation.>`
 
 ---
 
