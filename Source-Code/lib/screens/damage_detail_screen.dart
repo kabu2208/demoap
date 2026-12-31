@@ -79,9 +79,15 @@ class _DamageDetailScreenState extends State<DamageDetailScreen> {
     };
 
     final (statusBg, statusFg) = switch (_record.status) {
-      'Open' => (colors.errorContainer, colors.onErrorContainer),
-      'In Progress' => (colors.primaryContainer, colors.onPrimaryContainer),
-      _ => (colors.secondaryContainer, colors.onSecondaryContainer),
+      'Reported' => (
+          Colors.indigo.withValues(alpha: 0.14),
+          Colors.indigo.shade800,
+        ),
+      'Under Repair' => (
+          Colors.amber.withValues(alpha: 0.2),
+          Colors.brown.shade800,
+        ),
+      _ => (Colors.green.withValues(alpha: 0.15), Colors.green.shade800),
     };
 
     return PopScope(

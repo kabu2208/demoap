@@ -39,8 +39,8 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
   ];
 
   static const List<String> _statuses = [
-    'Open',
-    'In Progress',
+    'Reported',
+    'Under Repair',
     'Resolved',
   ];
 
@@ -54,7 +54,7 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
     _locationController = TextEditingController(text: initial?.location ?? '');
     _category = initial?.category ?? 'Structural';
     _severity = initial?.severity ?? 'Medium';
-    _status = initial?.status ?? 'Open';
+    _status = initial?.status ?? 'Reported';
     if (initial != null) {
       if (initial.photoPaths.isNotEmpty) {
         _photoPaths.addAll(initial.photoPaths);

@@ -40,7 +40,7 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
       title: 'North Wall Crack',
       date: '31 Dec 2026',
       severity: 'High',
-      status: 'Open',
+      status: 'Reported',
       location: 'Block A · Floor 2',
       category: 'Structural',
     ),
@@ -48,7 +48,7 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
       title: 'Roof Water Seepage',
       date: '29 Dec 2026',
       severity: 'Medium',
-      status: 'In Progress',
+      status: 'Under Repair',
       location: 'Main Terrace',
       category: 'Plumbing',
     ),
@@ -276,9 +276,15 @@ class _DamageRecordCard extends StatelessWidget {
     };
 
     final (statusBg, statusFg) = switch (record.status) {
-      'Open' => (colors.errorContainer, colors.onErrorContainer),
-      'In Progress' => (colors.primaryContainer, colors.onPrimaryContainer),
-      _ => (colors.secondaryContainer, colors.onSecondaryContainer),
+      'Reported' => (
+          Colors.indigo.withValues(alpha: 0.14),
+          Colors.indigo.shade800,
+        ),
+      'Under Repair' => (
+          Colors.amber.withValues(alpha: 0.2),
+          Colors.brown.shade800,
+        ),
+      _ => (Colors.green.withValues(alpha: 0.15), Colors.green.shade800),
     };
 
     return Card(
