@@ -35,6 +35,28 @@ class DamageLogScreen extends StatefulWidget {
 }
 
 class _DamageLogScreenState extends State<DamageLogScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  String _selectedSeverity = 'All';
+  String _selectedCategory = 'All';
+
+  static const List<String> _severityFilters = [
+    'All',
+    'Low',
+    'Medium',
+    'High',
+  ];
+
+  static const List<String> _categoryFilters = [
+    'All',
+    'Structural',
+    'Electrical',
+    'Plumbing',
+    'Exterior',
+    'Interior',
+    'Safety',
+  ];
+
   final List<DamageRecord> _records = [
     const DamageRecord(
       title: 'North Wall Crack',
@@ -69,6 +91,28 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
       category: 'Interior',
     ),
   ];
+
+  List<DamageRecord> get _filteredRecords {
+    final query = _searchQuery.trim().toLowerCase();
+    return _records.where((record) {
+      final matchesSeverity =
+          _selectedSeverity == 'All' || record.severity == _selectedSeverity;
+      final matchesCategory =
+          _selectedCategory == 'All' || record.category == _selectedCategory;
+      final matchesQuery = query.isEmpty ||
+          record.title.toLowerCase().contains(query) ||
+          record.location.toLowerCase().contains(query) ||
+          record.category.toLowerCase().contains(query) ||
+          record.description.toLowerCase().contains(query);
+      return matchesSeverity && matchesCategory && matchesQuery;
+    }).toList();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Future<void> _openAddForm() async {
     final newRecord = await Navigator.of(context).push<DamageRecord>(
@@ -152,6 +196,7 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final filtered = _filteredRecords;
 
     return Scaffold(
       appBar: AppBar(
@@ -172,7 +217,7 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                '${_records.length} Records',
+                '${filtered.length} Records',
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colors.onPrimaryContainer,
                   fontWeight: FontWeight.w700,
@@ -187,50 +232,121 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add Record'),
       ),
-      body: _records.isEmpty
-          ? Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.assignment_outlined,
-                      size: 56,
-                      color: colors.onSurfaceVariant,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'No damage records',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Tap "Add Record" to log a new damage entry.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
-                ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _searchQuery = value),
+              decoration: InputDecoration(
+                hintText: 'Search title, location, or category...',
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                      )
+                    : null,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-              itemCount: _records.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+            ),
+          ),
+          SizedBox(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _severityFilters.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
-                return _DamageRecordCard(
-                  record: _records[index],
-                  onTap: () => _openDetail(index),
-                  onEdit: () => _openEditForm(index),
-                  onDelete: () => _confirmDelete(index),
+                final item = _severityFilters[index];
+                final selected = _selectedSeverity == item;
+                return FilterChip(
+                  label: Text(item == 'All' ? 'All Severities' : item),
+                  selected: selected,
+                  onSelected: (_) => setState(() => _selectedSeverity = item),
                 );
               },
             ),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _categoryFilters.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final item = _categoryFilters[index];
+                final selected = _selectedCategory == item;
+                return FilterChip(
+                  label: Text(item == 'All' ? 'All Categories' : item),
+                  selected: selected,
+                  onSelected: (_) => setState(() => _selectedCategory = item),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: filtered.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.search_off_rounded,
+                            size: 52,
+                            color: colors.onSurfaceVariant,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            _records.isEmpty
+                                ? 'No damage records'
+                                : 'No matching records',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _records.isEmpty
+                                ? 'Tap "Add Record" to log a new damage entry.'
+                                : 'Try clearing your search or filters.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                    itemCount: filtered.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final record = filtered[index];
+                      final realIndex = _records.indexOf(record);
+                      return _DamageRecordCard(
+                        record: record,
+                        onTap: () => _openDetail(realIndex),
+                        onEdit: () => _openEditForm(realIndex),
+                        onDelete: () => _confirmDelete(realIndex),
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }
