@@ -17,44 +17,69 @@ class DashboardScreen extends StatelessWidget {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'DamageVA',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: colors.onSurface,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'PHASE 2 · DAMAGE MANAGEMENT',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colors.onPrimaryContainer,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Damage monitoring dashboard',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
+                    const SizedBox(height: 8),
+                    Text(
+                      'DamageVA',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        color: colors.onSurface,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      'Monitor reports, track severity, and stay safe',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 12),
               Container(
-                padding: const EdgeInsets.all(10),
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   color: colors.primaryContainer,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Icon(
-                  Icons.shield_outlined,
+                  Icons.shield_rounded,
                   color: colors.onPrimaryContainer,
+                  size: 26,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 22),
           Container(
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
@@ -68,97 +93,145 @@ class DashboardScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'OVERVIEW',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: Colors.white70,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                  ),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.insights_rounded,
+                      color: Colors.white70,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'DAMAGE OVERVIEW',
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: Colors.white70,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Text(
-                  'Track, log & resolve damage reports quickly',
+                  'Log, track & resolve damage records effortlessly',
                   style: theme.textTheme.titleLarge?.copyWith(
                     color: Colors.white,
                     fontWeight: FontWeight.w800,
+                    height: 1.25,
                   ),
                 ),
                 const SizedBox(height: 18),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 10,
+                Row(
                   children: [
-                    FilledButton.icon(
-                      onPressed: onCalculate,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: colors.primary,
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: onCalculate,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: colors.primary,
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        icon: const Icon(Icons.add_task_rounded, size: 18),
+                        label: const Text('Add Record'),
                       ),
-                      icon: const Icon(Icons.add_circle_outline),
-                      label: const Text('Add Record'),
                     ),
-                    OutlinedButton.icon(
-                      onPressed: onViewHistory ?? onCalculate,
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white54),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: onViewHistory ?? onCalculate,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.white54),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        icon:
+                            const Icon(Icons.manage_history_rounded, size: 18),
+                        label: const Text('View History'),
                       ),
-                      icon: const Icon(Icons.history),
-                      label: const Text('View History'),
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 24),
-          Text(
-            'Damage Statistics',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 1.35,
+          const SizedBox(height: 26),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _StatCard(
-                label: 'Total Reports',
-                value: '0',
-                icon: Icons.assignment_outlined,
-                accentColor: colors.primary,
-                containerColor: colors.primaryContainer,
+              Text(
+                'Damage Statistics',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                ),
               ),
-              _StatCard(
-                label: 'Active Issues',
-                value: '0',
-                icon: Icons.warning_amber_rounded,
-                accentColor: colors.tertiary,
-                containerColor: colors.tertiaryContainer,
-              ),
-              _StatCard(
-                label: 'Resolved',
-                value: '0',
-                icon: Icons.check_circle_outline,
-                accentColor: colors.secondary,
-                containerColor: colors.secondaryContainer,
-              ),
-              _StatCard(
-                label: 'Safety Score',
-                value: '100%',
-                icon: Icons.health_and_safety_outlined,
-                accentColor: colors.secondary,
-                containerColor: colors.secondaryContainer,
+              Text(
+                'Live summary',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _StatCard(
+                    label: 'Total Reports',
+                    value: '0',
+                    subtitle: 'All logged entries',
+                    icon: Icons.analytics_rounded,
+                    accentColor: colors.primary,
+                    containerColor: colors.primaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _StatCard(
+                    label: 'Active Issues',
+                    value: '0',
+                    subtitle: 'Needs attention',
+                    icon: Icons.report_problem_rounded,
+                    accentColor: colors.tertiary,
+                    containerColor: colors.tertiaryContainer,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _StatCard(
+                    label: 'Resolved',
+                    value: '0',
+                    subtitle: 'Closed reports',
+                    icon: Icons.verified_rounded,
+                    accentColor: colors.secondary,
+                    containerColor: colors.secondaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _StatCard(
+                    label: 'Safety Score',
+                    value: '100%',
+                    subtitle: 'Current rating',
+                    icon: Icons.health_and_safety_rounded,
+                    accentColor: colors.secondary,
+                    containerColor: colors.secondaryContainer,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 26),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -166,44 +239,87 @@ class DashboardScreen extends StatelessWidget {
                 'Quick Actions',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
                 ),
               ),
-              TextButton(
+              TextButton.icon(
                 onPressed: onViewHistory ?? onCalculate,
-                child: const Text('View History'),
+                icon: const Icon(Icons.arrow_forward_rounded, size: 16),
+                label: const Text('All History'),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Card(
+            margin: EdgeInsets.zero,
             child: ListTile(
               contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              leading: CircleAvatar(
-                backgroundColor: colors.primaryContainer,
-                child: Icon(Icons.note_add_outlined,
-                    color: colors.onPrimaryContainer),
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.note_add_rounded,
+                  color: colors.onPrimaryContainer,
+                ),
               ),
-              title: const Text('Log new damage record',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: const Text('Record location, severity, and notes'),
-              trailing: const Icon(Icons.chevron_right),
+              title: Text(
+                'Log new damage record',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                'Capture severity, location, and inspection notes',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: colors.onSurfaceVariant,
+              ),
               onTap: onCalculate,
             ),
           ),
           const SizedBox(height: 10),
           Card(
+            margin: EdgeInsets.zero,
             child: ListTile(
               contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              leading: CircleAvatar(
-                backgroundColor: colors.secondaryContainer,
-                child: Icon(Icons.history, color: colors.onSecondaryContainer),
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: colors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.manage_history_rounded,
+                  color: colors.onSecondaryContainer,
+                ),
               ),
-              title: const Text('Review damage history',
-                  style: TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: const Text('Browse previous logs and resolution status'),
-              trailing: const Icon(Icons.chevron_right),
+              title: Text(
+                'Review damage history',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                'Browse past logs and track resolution progress',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              trailing: Icon(
+                Icons.chevron_right_rounded,
+                color: colors.onSurfaceVariant,
+              ),
               onTap: onViewHistory ?? onCalculate,
             ),
           ),
@@ -217,6 +333,7 @@ class _StatCard extends StatelessWidget {
   const _StatCard({
     required this.label,
     required this.value,
+    required this.subtitle,
     required this.icon,
     required this.accentColor,
     required this.containerColor,
@@ -224,6 +341,7 @@ class _StatCard extends StatelessWidget {
 
   final String label;
   final String value;
+  final String subtitle;
   final IconData icon;
   final Color accentColor;
   final Color containerColor;
@@ -234,37 +352,44 @@ class _StatCard extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return Card(
+      margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Container(
-              padding: const EdgeInsets.all(8),
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
                 color: containerColor,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, size: 20, color: accentColor),
+              child: Icon(icon, size: 22, color: accentColor),
             ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colors.onSurface,
-                  ),
-                ),
-                Text(
-                  label,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-              ],
+            const SizedBox(height: 14),
+            Text(
+              value,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.5,
+                color: colors.onSurface,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: theme.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colors.onSurface,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
