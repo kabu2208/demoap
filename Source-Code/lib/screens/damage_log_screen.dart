@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'add_damage_record_screen.dart';
+import 'damage_detail_screen.dart';
 
 class DamageRecord {
   const DamageRecord({
@@ -74,6 +75,24 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Saved "${newRecord.title}"')),
       );
+    }
+  }
+
+  Future<void> _openDetail(int index) async {
+    final result = await Navigator.of(context).push<Object?>(
+      MaterialPageRoute(
+        builder: (_) => DamageDetailScreen(record: _records[index]),
+      ),
+    );
+    if (!mounted) return;
+    if (result == 'delete') {
+      final removed = _records[index];
+      setState(() => _records.removeAt(index));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Deleted "${removed.title}"')),
+      );
+    } else if (result is DamageRecord) {
+      setState(() => _records[index] = result);
     }
   }
 
@@ -202,7 +221,8 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
               itemBuilder: (context, index) {
                 return _DamageRecordCard(
                   record: _records[index],
-                  onTap: () => _openEditForm(index),
+                  onTap: () => _openDetail(index),
+                  onEdit: () => _openEditForm(index),
                   onDelete: () => _confirmDelete(index),
                 );
               },
@@ -215,11 +235,13 @@ class _DamageRecordCard extends StatelessWidget {
   const _DamageRecordCard({
     required this.record,
     this.onTap,
+    this.onEdit,
     this.onDelete,
   });
 
   final DamageRecord record;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
   @override
@@ -302,7 +324,7 @@ class _DamageRecordCard extends StatelessWidget {
                     size: 20,
                   ),
                   tooltip: 'Edit record',
-                  onPressed: onTap,
+                  onPressed: onEdit,
                 ),
                 IconButton(
                   icon: Icon(
