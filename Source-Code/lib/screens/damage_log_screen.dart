@@ -91,6 +91,40 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
     }
   }
 
+  Future<void> _confirmDelete(int index) async {
+    final record = _records[index];
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete record?'),
+        content: Text(
+          'Are you sure you want to delete "${record.title}"? This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      setState(() => _records.removeAt(index));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Deleted "${record.title}"')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -130,26 +164,63 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add Record'),
       ),
-      body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
-        itemCount: _records.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          return _DamageRecordCard(
-            record: _records[index],
-            onTap: () => _openEditForm(index),
-          );
-        },
-      ),
+      body: _records.isEmpty
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.assignment_outlined,
+                      size: 56,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'No damage records',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Tap "Add Record" to log a new damage entry.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+              itemCount: _records.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                return _DamageRecordCard(
+                  record: _records[index],
+                  onTap: () => _openEditForm(index),
+                  onDelete: () => _confirmDelete(index),
+                );
+              },
+            ),
     );
   }
 }
 
 class _DamageRecordCard extends StatelessWidget {
-  const _DamageRecordCard({required this.record, this.onTap});
+  const _DamageRecordCard({
+    required this.record,
+    this.onTap,
+    this.onDelete,
+  });
 
   final DamageRecord record;
   final VoidCallback? onTap;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -224,10 +295,23 @@ class _DamageRecordCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
-                  Icons.edit_outlined,
-                  color: colors.onSurfaceVariant,
-                  size: 20,
+                IconButton(
+                  icon: Icon(
+                    Icons.edit_outlined,
+                    color: colors.onSurfaceVariant,
+                    size: 20,
+                  ),
+                  tooltip: 'Edit record',
+                  onPressed: onTap,
+                ),
+                IconButton(
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: colors.error,
+                    size: 20,
+                  ),
+                  tooltip: 'Delete record',
+                  onPressed: onDelete,
                 ),
               ],
             ),
