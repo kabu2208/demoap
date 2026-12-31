@@ -42,12 +42,20 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
   String _searchQuery = '';
   String _selectedSeverity = 'All';
   String _selectedCategory = 'All';
+  String _selectedStatus = 'All';
 
   static const List<String> _severityFilters = [
     'All',
     'Low',
     'Medium',
     'High',
+  ];
+
+  static const List<String> _statusFilters = [
+    'All',
+    'Reported',
+    'Under Repair',
+    'Resolved',
   ];
 
   static const List<String> _categoryFilters = [
@@ -102,12 +110,14 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
           _selectedSeverity == 'All' || record.severity == _selectedSeverity;
       final matchesCategory =
           _selectedCategory == 'All' || record.category == _selectedCategory;
+      final matchesStatus =
+          _selectedStatus == 'All' || record.status == _selectedStatus;
       final matchesQuery = query.isEmpty ||
           record.title.toLowerCase().contains(query) ||
           record.location.toLowerCase().contains(query) ||
           record.category.toLowerCase().contains(query) ||
           record.description.toLowerCase().contains(query);
-      return matchesSeverity && matchesCategory && matchesQuery;
+      return matchesSeverity && matchesCategory && matchesStatus && matchesQuery;
     }).toList();
   }
 
@@ -203,6 +213,37 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
         SnackBar(content: Text('Updated "${updatedRecord.title}"')),
       );
     }
+  }
+
+  Future<void> _cycleStatus(int index) async {
+    final current = _records[index];
+    final nextStatus = switch (current.status) {
+      'Reported' => 'Under Repair',
+      'Under Repair' => 'Resolved',
+      _ => 'Reported',
+    };
+    final updated = DamageRecord(
+      id: current.id,
+      title: current.title,
+      date: current.date,
+      severity: current.severity,
+      status: nextStatus,
+      location: current.location,
+      description: current.description,
+      category: current.category,
+      photoPath: current.photoPath,
+      photoPaths: current.photoPaths,
+    );
+    if (updated.id != null) {
+      try {
+        await DamageDatabase.instance.updateRecord(updated);
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    setState(() => _records[index] = updated);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Status updated to $nextStatus')),
+    );
   }
 
   Future<void> _confirmDelete(int index) async {
@@ -332,6 +373,25 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
+              itemCount: _statusFilters.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, index) {
+                final item = _statusFilters[index];
+                final selected = _selectedStatus == item;
+                return FilterChip(
+                  label: Text(item == 'All' ? 'All Statuses' : item),
+                  selected: selected,
+                  onSelected: (_) => setState(() => _selectedStatus = item),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 40,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: _categoryFilters.length,
               separatorBuilder: (_, __) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
@@ -394,6 +454,7 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
                         onTap: () => _openDetail(realIndex),
                         onEdit: () => _openEditForm(realIndex),
                         onDelete: () => _confirmDelete(realIndex),
+                        onStatusTap: () => _cycleStatus(realIndex),
                       );
                     },
                   ),
@@ -410,12 +471,14 @@ class _DamageRecordCard extends StatelessWidget {
     this.onTap,
     this.onEdit,
     this.onDelete,
+    this.onStatusTap,
   });
 
   final DamageRecord record;
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final VoidCallback? onStatusTap;
 
   @override
   Widget build(BuildContext context) {
@@ -541,11 +604,15 @@ class _DamageRecordCard extends StatelessWidget {
                   backgroundColor: severityBg,
                   foregroundColor: severityFg,
                 ),
-                _Badge(
-                  icon: Icons.flag_rounded,
-                  label: record.status,
-                  backgroundColor: statusBg,
-                  foregroundColor: statusFg,
+                InkWell(
+                  onTap: onStatusTap,
+                  borderRadius: BorderRadius.circular(12),
+                  child: _Badge(
+                    icon: Icons.flag_rounded,
+                    label: record.status,
+                    backgroundColor: statusBg,
+                    foregroundColor: statusFg,
+                  ),
                 ),
               ],
             ),
