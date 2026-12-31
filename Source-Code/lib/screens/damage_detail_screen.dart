@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'add_damage_record_screen.dart';
@@ -32,6 +33,25 @@ class _DamageDetailScreenState extends State<DamageDetailScreen> {
     if (updated != null && mounted) {
       setState(() => _record = updated);
     }
+  }
+
+  Future<void> _copyReportSummary() async {
+    final summary = StringBuffer()
+      ..writeln('DamageVA Report: ${_record.title}')
+      ..writeln('Date: ${_record.date}')
+      ..writeln('Location: ${_record.location}')
+      ..writeln('Category: ${_record.category}')
+      ..writeln('Severity: ${_record.severity}')
+      ..writeln('Status: ${_record.status}');
+    if (_record.description.isNotEmpty) {
+      summary.writeln('Description: ${_record.description}');
+    }
+
+    await Clipboard.setData(ClipboardData(text: summary.toString().trim()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Damage report copied to clipboard')),
+    );
   }
 
   Future<void> _confirmDelete() async {
@@ -110,6 +130,13 @@ class _DamageDetailScreenState extends State<DamageDetailScreen> {
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => Navigator.of(context).pop(_record),
           ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.copy_rounded),
+              tooltip: 'Copy report summary',
+              onPressed: _copyReportSummary,
+            ),
+          ],
         ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
