@@ -123,6 +123,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
     roleController.dispose();
   }
 
+  void _showAboutInfo() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('About DamageVA'),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'DamageVA helps you log, track, and resolve structural and disaster-related damage offline.',
+            ),
+            SizedBox(height: 10),
+            Text('• Local SQLite storage for records & photo paths'),
+            Text('• Severity & status tracking with live dashboard stats'),
+            Text('• Disaster safety guides, checklist & Indian helplines'),
+            SizedBox(height: 10),
+            Text(
+              'Version 1.0.0',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -337,7 +370,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     'About DamageVA',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  subtitle: const Text('Version 1.0.0'),
+                  subtitle: const Text('Version 1.0.0 · Tap for app info'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: _showAboutInfo,
                 ),
               ],
             ),
