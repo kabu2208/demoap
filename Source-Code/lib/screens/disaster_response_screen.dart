@@ -76,7 +76,7 @@ class DisasterResponseScreen extends StatelessWidget {
       body: ListView.separated(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
         itemCount: _phases.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           final phase = _phases[index];
           return Card(

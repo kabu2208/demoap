@@ -5,13 +5,12 @@ class _ChecklistItem {
     required this.title,
     required this.subtitle,
     required this.icon,
-    this.completed = false,
   });
 
   final String title;
   final String subtitle;
   final IconData icon;
-  bool completed;
+  bool completed = false;
 }
 
 class EmergencyChecklistScreen extends StatefulWidget {

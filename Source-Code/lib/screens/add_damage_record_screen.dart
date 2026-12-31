@@ -353,7 +353,7 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
-              value: _category,
+              initialValue: _category,
               decoration: const InputDecoration(
                 labelText: 'Category',
                 prefixIcon: Icon(Icons.category_outlined),
@@ -406,7 +406,7 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
             if (_isEditing) ...[
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
-                value: _status,
+                initialValue: _status,
                 decoration: const InputDecoration(
                   labelText: 'Status',
                   prefixIcon: Icon(Icons.flag_outlined),

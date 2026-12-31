@@ -368,7 +368,7 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: _severityFilters.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final item = _severityFilters[index];
                 final selected = _selectedSeverity == item;
@@ -387,7 +387,7 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: _statusFilters.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final item = _statusFilters[index];
                 final selected = _selectedStatus == item;
@@ -406,7 +406,7 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: _categoryFilters.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
                 final item = _categoryFilters[index];
                 final selected = _selectedCategory == item;
@@ -477,7 +477,7 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
                     ),
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
                     itemCount: filtered.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final record = filtered[index];
                       final realIndex = _records.indexOf(record);
