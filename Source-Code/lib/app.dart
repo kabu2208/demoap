@@ -25,8 +25,8 @@ class _RainWaterAppState extends State<RainWaterApp> {
         onViewHistory: () => setState(() => _selectedIndex = 1),
       ),
       const DamageLogScreen(),
-      const HistoryScreen(),
       const GuideScreen(),
+      const HistoryScreen(),
     ];
 
     return MaterialApp(
