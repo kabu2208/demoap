@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'emergency_checklist_screen.dart';
+
 class _SafetyGuideItem {
   const _SafetyGuideItem({
     required this.title,
@@ -124,6 +126,45 @@ class GuideScreen extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: colors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  Icons.checklist_rounded,
+                  color: colors.onSecondaryContainer,
+                ),
+              ),
+              title: Text(
+                'Emergency Preparation Checklist',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              subtitle: Text(
+                'Track food, water, torch, and first aid readiness',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => const EmergencyChecklistScreen(),
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 16),
