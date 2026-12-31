@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/damage_database.dart';
@@ -246,6 +247,31 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
     );
   }
 
+  Future<void> _copyFilteredSummary() async {
+    final items = _filteredRecords;
+    if (items.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No records to copy')),
+      );
+      return;
+    }
+
+    final buffer = StringBuffer()
+      ..writeln('DamageVA Inspection Summary (${items.length} records)')
+      ..writeln('----------------------------------------');
+    for (final r in items) {
+      buffer.writeln(
+        '• ${r.title} [${r.severity}] (${r.status}) - ${r.location} (${r.date})',
+      );
+    }
+
+    await Clipboard.setData(ClipboardData(text: buffer.toString().trim()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Copied ${items.length} record(s) to clipboard')),
+    );
+  }
+
   Future<bool> _confirmDeleteDialog(DamageRecord record) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -310,6 +336,11 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
           ),
         ),
         actions: [
+          IconButton(
+            onPressed: _copyFilteredSummary,
+            tooltip: 'Copy summary',
+            icon: const Icon(Icons.copy_all_rounded),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: AnimatedSwitcher(
