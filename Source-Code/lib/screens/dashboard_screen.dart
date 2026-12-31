@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/damage_database.dart';
+import 'add_damage_record_screen.dart';
+import 'damage_log_screen.dart';
 import 'photo_gallery_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -71,6 +73,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int get _safetyScore => _totalReports == 0
       ? 100
       : ((_resolvedReports / _totalReports) * 100).round();
+
+  Future<void> _openAddRecordFlow() async {
+    final newRecord = await Navigator.of(context).push<DamageRecord>(
+      MaterialPageRoute(builder: (_) => const AddDamageRecordScreen()),
+    );
+    if (newRecord == null || !mounted) return;
+    try {
+      await DamageDatabase.instance.insertRecord(newRecord);
+    } catch (_) {}
+    await _loadStats();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Saved "${newRecord.title}"')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -203,7 +220,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   children: [
                     Expanded(
                       child: FilledButton.icon(
-                        onPressed: widget.onCalculate,
+                        onPressed: _openAddRecordFlow,
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: colors.primary,
@@ -403,7 +420,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Icons.chevron_right_rounded,
                 color: colors.onSurfaceVariant,
               ),
-              onTap: widget.onCalculate,
+              onTap: _openAddRecordFlow,
             ),
           ),
           const SizedBox(height: 10),
