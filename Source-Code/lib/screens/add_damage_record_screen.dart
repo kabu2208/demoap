@@ -23,7 +23,7 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
   late String _category;
   late String _severity;
   late String _status;
-  String? _photoPath;
+  final List<String> _photoPaths = [];
 
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -55,23 +55,46 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
     _category = initial?.category ?? 'Structural';
     _severity = initial?.severity ?? 'Medium';
     _status = initial?.status ?? 'Open';
-    _photoPath = initial?.photoPath;
+    if (initial != null) {
+      if (initial.photoPaths.isNotEmpty) {
+        _photoPaths.addAll(initial.photoPaths);
+      } else if (initial.photoPath != null) {
+        _photoPaths.add(initial.photoPath!);
+      }
+    }
   }
 
-  Future<void> _pickPhoto(ImageSource source) async {
+  Future<void> _captureFromCamera() async {
     try {
       final picked = await _imagePicker.pickImage(
-        source: source,
+        source: ImageSource.camera,
         maxWidth: 1600,
         imageQuality: 85,
       );
       if (picked != null && mounted) {
-        setState(() => _photoPath = picked.path);
+        setState(() => _photoPaths.add(picked.path));
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not access camera/gallery: $e')),
+        SnackBar(content: Text('Could not access camera: $e')),
+      );
+    }
+  }
+
+  Future<void> _pickFromGallery() async {
+    try {
+      final picked = await _imagePicker.pickMultiImage(
+        maxWidth: 1600,
+        imageQuality: 85,
+      );
+      if (picked.isNotEmpty && mounted) {
+        setState(() => _photoPaths.addAll(picked.map((x) => x.path)));
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not access gallery: $e')),
       );
     }
   }
@@ -113,7 +136,8 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
       location: _locationController.text.trim(),
       description: _descriptionController.text.trim(),
       category: _category,
-      photoPath: _photoPath,
+      photoPath: _photoPaths.isNotEmpty ? _photoPaths.first : null,
+      photoPaths: List<String>.unmodifiable(_photoPaths),
     );
 
     Navigator.of(context).pop(record);
@@ -139,66 +163,105 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
-            Text(
-              'Damage Photo',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Damage Photos',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (_photoPaths.isNotEmpty)
+                  Text(
+                    '${_photoPaths.length} selected',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(height: 10),
-            Container(
-              height: 160,
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: colors.outlineVariant.withValues(alpha: 0.6),
+            if (_photoPaths.isEmpty)
+              Container(
+                height: 140,
+                decoration: BoxDecoration(
+                  color: colors.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: colors.outlineVariant.withValues(alpha: 0.6),
+                  ),
                 ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: _photoPath != null
-                  ? Stack(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.photo_library_outlined,
+                      size: 32,
+                      color: colors.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Capture or select one or more photos',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _photoPaths.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
+                ),
+                itemBuilder: (context, index) {
+                  return ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Stack(
                       fit: StackFit.expand,
                       children: [
                         Image.file(
-                          File(_photoPath!),
+                          File(_photoPaths[index]),
                           fit: BoxFit.cover,
                         ),
                         Positioned(
-                          top: 8,
-                          right: 8,
-                          child: IconButton.filledTonal(
-                            onPressed: () => setState(() => _photoPath = null),
-                            icon: const Icon(Icons.close_rounded, size: 18),
-                            tooltip: 'Remove photo',
-                          ),
-                        ),
-                      ],
-                    )
-                  : Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.photo_camera_outlined,
-                          size: 32,
-                          color: colors.onSurfaceVariant,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Capture or select a damage photo',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
+                          top: 4,
+                          right: 4,
+                          child: InkWell(
+                            onTap: () =>
+                                setState(() => _photoPaths.removeAt(index)),
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: Colors.black54,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(
+                                Icons.close_rounded,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
-            ),
+                  );
+                },
+              ),
             const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
                   child: FilledButton.tonalIcon(
-                    onPressed: () => _pickPhoto(ImageSource.camera),
+                    onPressed: _captureFromCamera,
                     icon: const Icon(Icons.camera_alt_rounded, size: 18),
                     label: const Text('Camera'),
                   ),
@@ -206,7 +269,7 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed: () => _pickPhoto(ImageSource.gallery),
+                    onPressed: _pickFromGallery,
                     icon: const Icon(Icons.photo_library_outlined, size: 18),
                     label: const Text('Gallery'),
                   ),

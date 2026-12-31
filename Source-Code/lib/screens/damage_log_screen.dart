@@ -13,6 +13,7 @@ class DamageRecord {
     this.description = '',
     this.category = 'Structural',
     this.photoPath,
+    this.photoPaths = const [],
   });
 
   final String title;
@@ -23,6 +24,7 @@ class DamageRecord {
   final String description;
   final String category;
   final String? photoPath;
+  final List<String> photoPaths;
 }
 
 class DamageLogScreen extends StatefulWidget {
