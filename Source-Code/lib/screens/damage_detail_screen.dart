@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'add_damage_record_screen.dart';
@@ -105,6 +107,7 @@ class _DamageDetailScreenState extends State<DamageDetailScreen> {
           children: [
             Container(
               height: 200,
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
                 color: colors.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(24),
@@ -112,38 +115,44 @@ class _DamageDetailScreenState extends State<DamageDetailScreen> {
                   color: colors.outlineVariant.withValues(alpha: 0.6),
                 ),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      shape: BoxShape.circle,
+              child: _record.photoPath != null
+                  ? Image.file(
+                      File(_record.photoPath!),
+                      fit: BoxFit.cover,
+                      width: double.infinity,
+                    )
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.photo_camera_outlined,
+                            size: 32,
+                            color: colors.onPrimaryContainer,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Damage Photo',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: colors.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'No photo attached yet',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
-                    child: Icon(
-                      Icons.photo_camera_outlined,
-                      size: 32,
-                      color: colors.onPrimaryContainer,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Damage Photo',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'No photo attached yet',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
             ),
             const SizedBox(height: 20),
             Text(

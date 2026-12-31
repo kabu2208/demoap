@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'damage_log_screen.dart';
@@ -20,6 +23,9 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
   late String _category;
   late String _severity;
   late String _status;
+  String? _photoPath;
+
+  final ImagePicker _imagePicker = ImagePicker();
 
   bool get _isEditing => widget.initialRecord != null;
 
@@ -49,6 +55,25 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
     _category = initial?.category ?? 'Structural';
     _severity = initial?.severity ?? 'Medium';
     _status = initial?.status ?? 'Open';
+    _photoPath = initial?.photoPath;
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 1600,
+        imageQuality: 85,
+      );
+      if (picked != null && mounted) {
+        setState(() => _photoPath = picked.path);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not access camera/gallery: $e')),
+      );
+    }
   }
 
   @override
@@ -88,6 +113,7 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
       location: _locationController.text.trim(),
       description: _descriptionController.text.trim(),
       category: _category,
+      photoPath: _photoPath,
     );
 
     Navigator.of(context).pop(record);
@@ -113,6 +139,81 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
           children: [
+            Text(
+              'Damage Photo',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              height: 160,
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: colors.outlineVariant.withValues(alpha: 0.6),
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: _photoPath != null
+                  ? Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Image.file(
+                          File(_photoPath!),
+                          fit: BoxFit.cover,
+                        ),
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: IconButton.filledTonal(
+                            onPressed: () => setState(() => _photoPath = null),
+                            icon: const Icon(Icons.close_rounded, size: 18),
+                            tooltip: 'Remove photo',
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.photo_camera_outlined,
+                          size: 32,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Capture or select a damage photo',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.tonalIcon(
+                    onPressed: () => _pickPhoto(ImageSource.camera),
+                    icon: const Icon(Icons.camera_alt_rounded, size: 18),
+                    label: const Text('Camera'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _pickPhoto(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library_outlined, size: 18),
+                    label: const Text('Gallery'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
             Text(
               'Record Details',
               style: theme.textTheme.titleMedium?.copyWith(

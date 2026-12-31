@@ -12,6 +12,7 @@ class DamageRecord {
     required this.location,
     this.description = '',
     this.category = 'Structural',
+    this.photoPath,
   });
 
   final String title;
@@ -21,6 +22,7 @@ class DamageRecord {
   final String location;
   final String description;
   final String category;
+  final String? photoPath;
 }
 
 class DamageLogScreen extends StatefulWidget {
