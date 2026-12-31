@@ -70,9 +70,12 @@ class _DamageDetailScreenState extends State<DamageDetailScreen> {
     final colors = theme.colorScheme;
 
     final (severityBg, severityFg) = switch (_record.severity) {
-      'High' => (colors.errorContainer, colors.onErrorContainer),
-      'Medium' => (colors.tertiaryContainer, colors.onTertiaryContainer),
-      _ => (colors.secondaryContainer, colors.onSecondaryContainer),
+      'High' => (Colors.red.withValues(alpha: 0.14), Colors.red.shade800),
+      'Medium' => (
+          Colors.orange.withValues(alpha: 0.16),
+          Colors.orange.shade900,
+        ),
+      _ => (Colors.green.withValues(alpha: 0.15), Colors.green.shade800),
     };
 
     final (statusBg, statusFg) = switch (_record.status) {

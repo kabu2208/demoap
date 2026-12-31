@@ -253,20 +253,24 @@ class _DamageRecordCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
 
-    final (severityBg, severityFg, severityIcon) = switch (record.severity) {
+    final (severityBg, severityFg, severityAccent, severityIcon) =
+        switch (record.severity) {
       'High' => (
-          colors.errorContainer,
-          colors.onErrorContainer,
+          Colors.red.withValues(alpha: 0.14),
+          Colors.red.shade800,
+          Colors.red,
           Icons.priority_high_rounded,
         ),
       'Medium' => (
-          colors.tertiaryContainer,
-          colors.onTertiaryContainer,
+          Colors.orange.withValues(alpha: 0.16),
+          Colors.orange.shade900,
+          Colors.orange,
           Icons.warning_amber_rounded,
         ),
       _ => (
-          colors.secondaryContainer,
-          colors.onSecondaryContainer,
+          Colors.green.withValues(alpha: 0.15),
+          Colors.green.shade800,
+          Colors.green,
           Icons.check_circle_outline_rounded,
         ),
     };
@@ -296,8 +300,11 @@ class _DamageRecordCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: severityBg,
                     borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: severityAccent.withValues(alpha: 0.4),
+                    ),
                   ),
-                  child: Icon(severityIcon, color: severityFg, size: 22),
+                  child: Icon(severityIcon, color: severityAccent, size: 22),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
