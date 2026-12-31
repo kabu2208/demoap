@@ -51,6 +51,11 @@ class _RainWaterAppState extends State<RainWaterApp> {
         onCalculate: () => setState(() => _selectedIndex = 1),
         onViewHistory: () => setState(() => _selectedIndex = 1),
         refreshTick: _dashboardRefreshTick,
+        isDarkMode: _themeMode == ThemeMode.dark ||
+            (_themeMode == ThemeMode.system &&
+                MediaQuery.platformBrightnessOf(context) == Brightness.dark),
+        onToggleDarkMode: (enabled) =>
+            _updateThemeMode(enabled ? ThemeMode.dark : ThemeMode.light),
       ),
       const DamageLogScreen(),
       const GuideScreen(),

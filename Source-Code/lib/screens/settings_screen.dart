@@ -211,6 +211,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: widget.themeMode == ThemeMode.dark ||
+                        (widget.themeMode == ThemeMode.system &&
+                            Theme.of(context).brightness == Brightness.dark),
+                    onChanged: (enabled) => widget.onThemeModeChanged(
+                      enabled ? ThemeMode.dark : ThemeMode.light,
+                    ),
+                    secondary: Icon(
+                      Icons.dark_mode_rounded,
+                      color: colors.primary,
+                    ),
+                    title: const Text(
+                      'Dark Theme',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    subtitle: const Text('Toggle dark appearance'),
+                  ),
+                  const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
                     child: SegmentedButton<ThemeMode>(

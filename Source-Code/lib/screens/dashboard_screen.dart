@@ -8,11 +8,15 @@ class DashboardScreen extends StatefulWidget {
     required this.onCalculate,
     this.onViewHistory,
     this.refreshTick = 0,
+    this.isDarkMode = false,
+    this.onToggleDarkMode,
   });
 
   final VoidCallback onCalculate;
   final VoidCallback? onViewHistory;
   final int refreshTick;
+  final bool isDarkMode;
+  final ValueChanged<bool>? onToggleDarkMode;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -123,19 +127,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer,
-                  borderRadius: BorderRadius.circular(16),
+              if (widget.onToggleDarkMode != null)
+                IconButton.filledTonal(
+                  onPressed: () =>
+                      widget.onToggleDarkMode!(!widget.isDarkMode),
+                  tooltip: widget.isDarkMode
+                      ? 'Switch to light theme'
+                      : 'Switch to dark theme',
+                  icon: Icon(
+                    widget.isDarkMode
+                        ? Icons.light_mode_rounded
+                        : Icons.dark_mode_rounded,
+                  ),
+                )
+              else
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: colors.primaryContainer,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Icon(
+                    Icons.shield_rounded,
+                    color: colors.onPrimaryContainer,
+                    size: 26,
+                  ),
                 ),
-                child: Icon(
-                  Icons.shield_rounded,
-                  color: colors.onPrimaryContainer,
-                  size: 26,
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 22),
