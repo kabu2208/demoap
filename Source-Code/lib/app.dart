@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'screens/damage_log_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
-import 'screens/history_screen.dart';
+import 'screens/settings_screen.dart';
 import 'theme/app_theme.dart';
 
 class RainWaterApp extends StatefulWidget {
@@ -14,7 +14,7 @@ class RainWaterApp extends StatefulWidget {
 }
 
 class _RainWaterAppState extends State<RainWaterApp> {
-  final ThemeMode _themeMode = ThemeMode.system;
+  ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
   int _dashboardRefreshTick = 0;
 
@@ -28,7 +28,10 @@ class _RainWaterAppState extends State<RainWaterApp> {
       ),
       const DamageLogScreen(),
       const GuideScreen(),
-      const HistoryScreen(),
+      SettingsScreen(
+        themeMode: _themeMode,
+        onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+      ),
     ];
 
     return MaterialApp(
