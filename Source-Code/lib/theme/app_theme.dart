@@ -2,44 +2,44 @@ import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTheme {
   static const Color white = Color(0xFFFFFFFF);
-  static const Color lavender = Color(0xFFE6E1F9);
-  static const Color lavenderMuted = Color(0xFFC5BBE8);
-  static const Color indigo = Color(0xFF3F51B5);
-  static const Color indigoDark = Color(0xFF9FA8DA);
+  static const Color lavender = Color(0xFFEAE4FB);
+  static const Color lavenderMuted = Color(0xFFC4B5FD);
+  static const Color indigo = Color(0xFF3949AB);
+  static const Color indigoDark = Color(0xFFA5B4FC);
   static const Color green = Color(0xFF2E7D32);
-  static const Color greenLight = Color(0xFF81C784);
+  static const Color greenLight = Color(0xFF6EE7B7);
 
   static const ColorScheme _lightColorScheme = ColorScheme(
     brightness: Brightness.light,
     primary: indigo,
     onPrimary: white,
     primaryContainer: lavender,
-    onPrimaryContainer: Color(0xFF1A237E),
+    onPrimaryContainer: Color(0xFF1E2563),
     secondary: green,
     onSecondary: white,
-    secondaryContainer: Color(0xFFDCEFD8),
+    secondaryContainer: Color(0xFFD8F3DC),
     onSecondaryContainer: Color(0xFF1B5E20),
-    tertiary: Color(0xFF7E57C2),
+    tertiary: Color(0xFF7C3AED),
     onTertiary: white,
-    tertiaryContainer: Color(0xFFEDE7F6),
-    onTertiaryContainer: Color(0xFF311B92),
+    tertiaryContainer: Color(0xFFEDE9FE),
+    onTertiaryContainer: Color(0xFF3B0764),
     error: Color(0xFFBA1A1A),
     onError: white,
     errorContainer: Color(0xFFFFDAD6),
     onErrorContainer: Color(0xFF410002),
     surface: white,
-    onSurface: Color(0xFF1C1B26),
+    onSurface: Color(0xFF181826),
     surfaceContainerLowest: white,
-    surfaceContainerLow: Color(0xFFF9F8FE),
-    surfaceContainer: Color(0xFFF3F1FB),
-    surfaceContainerHigh: Color(0xFFECE8F7),
+    surfaceContainerLow: Color(0xFFF6F4FD),
+    surfaceContainer: Color(0xFFF0ECFA),
+    surfaceContainerHigh: Color(0xFFE7E1F6),
     surfaceContainerHighest: lavender,
-    onSurfaceVariant: Color(0xFF4A485C),
-    outline: Color(0xFF7A778E),
-    outlineVariant: Color(0xFFCBC6DC),
+    onSurfaceVariant: Color(0xFF4B4961),
+    outline: Color(0xFF7A7791),
+    outlineVariant: Color(0xFFD2CCE5),
     shadow: Color(0xFF000000),
     scrim: Color(0xFF000000),
-    inverseSurface: Color(0xFF2F2D3C),
+    inverseSurface: Color(0xFF2B2A3C),
     onInverseSurface: Color(0xFFF4F1FA),
     inversePrimary: indigoDark,
   );
@@ -47,35 +47,35 @@ abstract final class AppTheme {
   static const ColorScheme _darkColorScheme = ColorScheme(
     brightness: Brightness.dark,
     primary: indigoDark,
-    onPrimary: Color(0xFF10184A),
-    primaryContainer: Color(0xFF2B3570),
-    onPrimaryContainer: lavender,
+    onPrimary: Color(0xFF0F1642),
+    primaryContainer: Color(0xFF2A3168),
+    onPrimaryContainer: Color(0xFFE0E7FF),
     secondary: greenLight,
-    onSecondary: Color(0xFF0B3A12),
-    secondaryContainer: Color(0xFF1E4D24),
-    onSecondaryContainer: Color(0xFFC8E6C9),
+    onSecondary: Color(0xFF063A28),
+    secondaryContainer: Color(0xFF144D3A),
+    onSecondaryContainer: Color(0xFFD1FAE5),
     tertiary: lavenderMuted,
-    onTertiary: Color(0xFF2E1E59),
-    tertiaryContainer: Color(0xFF443173),
-    onTertiaryContainer: lavender,
+    onTertiary: Color(0xFF2E1065),
+    tertiaryContainer: Color(0xFF4C1D95),
+    onTertiaryContainer: Color(0xFFEDE9FE),
     error: Color(0xFFFFB4AB),
     onError: Color(0xFF690005),
     errorContainer: Color(0xFF93000A),
     onErrorContainer: Color(0xFFFFDAD6),
-    surface: Color(0xFF12121B),
-    onSurface: Color(0xFFEDEAF6),
-    surfaceContainerLowest: Color(0xFF0D0D14),
-    surfaceContainerLow: Color(0xFF181824),
-    surfaceContainer: Color(0xFF1E1E2D),
-    surfaceContainerHigh: Color(0xFF272638),
-    surfaceContainerHighest: Color(0xFF323047),
-    onSurfaceVariant: Color(0xFFC7C3D9),
-    outline: Color(0xFF918CA5),
-    outlineVariant: Color(0xFF464359),
+    surface: Color(0xFF0E1020),
+    onSurface: Color(0xFFEEEDF7),
+    surfaceContainerLowest: Color(0xFF090B16),
+    surfaceContainerLow: Color(0xFF15182C),
+    surfaceContainer: Color(0xFF1A1D33),
+    surfaceContainerHigh: Color(0xFF232742),
+    surfaceContainerHighest: Color(0xFF2E3354),
+    onSurfaceVariant: Color(0xFFC2C4DA),
+    outline: Color(0xFF8B8EA8),
+    outlineVariant: Color(0xFF393E5C),
     shadow: Color(0xFF000000),
     scrim: Color(0xFF000000),
-    inverseSurface: Color(0xFFEDEAF6),
-    onInverseSurface: Color(0xFF2F2D3C),
+    inverseSurface: Color(0xFFEEEDF7),
+    onInverseSurface: Color(0xFF1E2033),
     inversePrimary: indigo,
   );
 
@@ -86,17 +86,17 @@ abstract final class AppTheme {
   static ThemeData _buildTheme(ColorScheme colorScheme) {
     final isLight = colorScheme.brightness == Brightness.light;
     final radius = BorderRadius.circular(20);
+    final scaffoldBg = isLight ? const Color(0xFFF4F1FC) : colorScheme.surface;
 
     return ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor:
-          isLight ? const Color(0xFFF8F7FC) : colorScheme.surface,
+      scaffoldBackgroundColor: scaffoldBg,
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
         scrolledUnderElevation: 0,
-        backgroundColor: isLight ? const Color(0xFFF8F7FC) : colorScheme.surface,
+        backgroundColor: scaffoldBg,
         foregroundColor: colorScheme.onSurface,
       ),
       cardTheme: CardThemeData(
@@ -104,8 +104,18 @@ abstract final class AppTheme {
         color: isLight ? white : colorScheme.surfaceContainer,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+          side: BorderSide(
+            color: colorScheme.outlineVariant.withValues(alpha: isLight ? 0.55 : 0.7),
+          ),
         ),
+      ),
+      chipTheme: ChipThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       navigationBarTheme: NavigationBarThemeData(
         elevation: 0,
