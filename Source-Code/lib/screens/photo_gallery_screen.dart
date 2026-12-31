@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/damage_database.dart';
+import 'damage_detail_screen.dart';
 import 'damage_log_screen.dart';
 
 class _GalleryPhoto {
@@ -25,6 +26,24 @@ class PhotoGalleryScreen extends StatefulWidget {
 class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
   List<_GalleryPhoto> _photos = [];
   bool _loading = true;
+  String _selectedCategory = 'All';
+
+  static const List<String> _categories = [
+    'All',
+    'Structural',
+    'Electrical',
+    'Plumbing',
+    'Exterior',
+    'Interior',
+    'Safety',
+  ];
+
+  List<_GalleryPhoto> get _filteredPhotos {
+    if (_selectedCategory == 'All') return _photos;
+    return _photos
+        .where((item) => item.record.category == _selectedCategory)
+        .toList();
+  }
 
   @override
   void initState() {
@@ -105,6 +124,21 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                     ),
                   ),
                   IconButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(this.context)
+                          .push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  DamageDetailScreen(record: item.record),
+                            ),
+                          )
+                          .then((_) => _loadPhotos());
+                    },
+                    tooltip: 'View record details',
+                    icon: const Icon(Icons.open_in_new_rounded),
+                  ),
+                  IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -121,6 +155,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final visiblePhotos = _filteredPhotos;
 
     return Scaffold(
       appBar: AppBar(
@@ -143,7 +178,7 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  '${_photos.length} Photos',
+                  '${visiblePhotos.length} Photos',
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: colors.onPrimaryContainer,
                     fontWeight: FontWeight.w700,
@@ -187,58 +222,100 @@ class _PhotoGalleryScreenState extends State<PhotoGalleryScreen> {
                     ),
                   ),
                 )
-              : RefreshIndicator(
-                  onRefresh: _loadPhotos,
-                  child: GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-                    itemCount: _photos.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      crossAxisSpacing: 8,
-                      mainAxisSpacing: 8,
+              : Column(
+                  children: [
+                    SizedBox(
+                      height: 42,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: _categories.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 8),
+                        itemBuilder: (context, index) {
+                          final cat = _categories[index];
+                          return FilterChip(
+                            label: Text(cat),
+                            selected: _selectedCategory == cat,
+                            onSelected: (_) =>
+                                setState(() => _selectedCategory = cat),
+                          );
+                        },
+                      ),
                     ),
-                    itemBuilder: (context, index) {
-                      final item = _photos[index];
-                      return ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: InkWell(
-                          onTap: () => _openPreview(item),
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Image.file(
-                                File(item.path),
-                                fit: BoxFit.cover,
-                              ),
-                              Positioned(
-                                left: 0,
-                                right: 0,
-                                bottom: 0,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 4,
-                                  ),
-                                  color: Colors.black54,
-                                  child: Text(
-                                    item.record.title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w600,
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: RefreshIndicator(
+                        onRefresh: _loadPhotos,
+                        child: visiblePhotos.isEmpty
+                            ? ListView(
+                                children: [
+                                  const SizedBox(height: 120),
+                                  Center(
+                                    child: Text(
+                                      'No photos in $_selectedCategory',
+                                      style:
+                                          theme.textTheme.bodyMedium?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
                                     ),
                                   ),
+                                ],
+                              )
+                            : GridView.builder(
+                                padding:
+                                    const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                                itemCount: visiblePhotos.length,
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 3,
+                                  crossAxisSpacing: 8,
+                                  mainAxisSpacing: 8,
                                 ),
+                                itemBuilder: (context, index) {
+                                  final item = visiblePhotos[index];
+                                  return ClipRRect(
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: InkWell(
+                                      onTap: () => _openPreview(item),
+                                      child: Stack(
+                                        fit: StackFit.expand,
+                                        children: [
+                                          Image.file(
+                                            File(item.path),
+                                            fit: BoxFit.cover,
+                                          ),
+                                          Positioned(
+                                            left: 0,
+                                            right: 0,
+                                            bottom: 0,
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                horizontal: 6,
+                                                vertical: 4,
+                                              ),
+                                              color: Colors.black54,
+                                              child: Text(
+                                                item.record.title,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                      ),
+                    ),
+                  ],
                 ),
     );
   }
