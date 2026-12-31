@@ -1,14 +1,62 @@
 import 'package:material_ui/material_ui.dart';
 
-class DashboardScreen extends StatelessWidget {
+import '../services/damage_database.dart';
+
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     super.key,
     required this.onCalculate,
     this.onViewHistory,
+    this.refreshTick = 0,
   });
 
   final VoidCallback onCalculate;
   final VoidCallback? onViewHistory;
+  final int refreshTick;
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  int _totalReports = 0;
+  int _pendingReports = 0;
+  int _resolvedReports = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStats();
+  }
+
+  @override
+  void didUpdateWidget(covariant DashboardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshTick != widget.refreshTick) {
+      _loadStats();
+    }
+  }
+
+  Future<void> _loadStats() async {
+    try {
+      final records = await DamageDatabase.instance.getAllRecords();
+      final resolved =
+          records.where((r) => r.status == 'Resolved').length;
+      final pending = records.length - resolved;
+      if (!mounted) return;
+      setState(() {
+        _totalReports = records.length;
+        _pendingReports = pending;
+        _resolvedReports = resolved;
+      });
+    } catch (_) {
+      // Keep current counts on platforms without SQLite support.
+    }
+  }
+
+  int get _safetyScore => _totalReports == 0
+      ? 100
+      : ((_resolvedReports / _totalReports) * 100).round();
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +64,9 @@ class DashboardScreen extends StatelessWidget {
     final colors = theme.colorScheme;
 
     return SafeArea(
-      child: ListView(
+      child: RefreshIndicator(
+        onRefresh: _loadStats,
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
         children: [
           Row(
@@ -125,7 +175,7 @@ class DashboardScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: FilledButton.icon(
-                        onPressed: onCalculate,
+                        onPressed: widget.onCalculate,
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.white,
                           foregroundColor: colors.primary,
@@ -138,7 +188,7 @@ class DashboardScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: OutlinedButton.icon(
-                        onPressed: onViewHistory ?? onCalculate,
+                        onPressed: widget.onViewHistory ?? widget.onCalculate,
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
                           side: const BorderSide(color: Colors.white54),
@@ -181,7 +231,7 @@ class DashboardScreen extends StatelessWidget {
                 Expanded(
                   child: _StatCard(
                     label: 'Total Reports',
-                    value: '0',
+                    value: '$_totalReports',
                     subtitle: 'All logged entries',
                     icon: Icons.analytics_rounded,
                     accentColor: colors.primary,
@@ -191,9 +241,9 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _StatCard(
-                    label: 'Active Issues',
-                    value: '0',
-                    subtitle: 'Needs attention',
+                    label: 'Pending',
+                    value: '$_pendingReports',
+                    subtitle: 'Reported & under repair',
                     icon: Icons.report_problem_rounded,
                     accentColor: colors.tertiary,
                     containerColor: colors.tertiaryContainer,
@@ -210,7 +260,7 @@ class DashboardScreen extends StatelessWidget {
                 Expanded(
                   child: _StatCard(
                     label: 'Resolved',
-                    value: '0',
+                    value: '$_resolvedReports',
                     subtitle: 'Closed reports',
                     icon: Icons.verified_rounded,
                     accentColor: colors.secondary,
@@ -221,8 +271,8 @@ class DashboardScreen extends StatelessWidget {
                 Expanded(
                   child: _StatCard(
                     label: 'Safety Score',
-                    value: '100%',
-                    subtitle: 'Current rating',
+                    value: '$_safetyScore%',
+                    subtitle: 'Resolution rate',
                     icon: Icons.health_and_safety_rounded,
                     accentColor: colors.secondary,
                     containerColor: colors.secondaryContainer,
@@ -243,7 +293,7 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
               TextButton.icon(
-                onPressed: onViewHistory ?? onCalculate,
+                onPressed: widget.onViewHistory ?? widget.onCalculate,
                 icon: const Icon(Icons.arrow_forward_rounded, size: 16),
                 label: const Text('All History'),
               ),
@@ -283,7 +333,7 @@ class DashboardScreen extends StatelessWidget {
                 Icons.chevron_right_rounded,
                 color: colors.onSurfaceVariant,
               ),
-              onTap: onCalculate,
+              onTap: widget.onCalculate,
             ),
           ),
           const SizedBox(height: 10),
@@ -320,10 +370,11 @@ class DashboardScreen extends StatelessWidget {
                 Icons.chevron_right_rounded,
                 color: colors.onSurfaceVariant,
               ),
-              onTap: onViewHistory ?? onCalculate,
+              onTap: widget.onViewHistory ?? widget.onCalculate,
             ),
           ),
         ],
+      ),
       ),
     );
   }

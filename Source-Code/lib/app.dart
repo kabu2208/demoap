@@ -16,6 +16,7 @@ class RainWaterApp extends StatefulWidget {
 class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
+  int _dashboardRefreshTick = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +24,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
       DashboardScreen(
         onCalculate: () => setState(() => _selectedIndex = 1),
         onViewHistory: () => setState(() => _selectedIndex = 1),
+        refreshTick: _dashboardRefreshTick,
       ),
       const DamageLogScreen(),
       const GuideScreen(),
@@ -45,8 +47,10 @@ class _RainWaterAppState extends State<RainWaterApp> {
               borderRadius: BorderRadius.circular(28),
               child: NavigationBar(
                 selectedIndex: _selectedIndex,
-                onDestinationSelected: (index) =>
-                    setState(() => _selectedIndex = index),
+                onDestinationSelected: (index) => setState(() {
+                  _selectedIndex = index;
+                  if (index == 0) _dashboardRefreshTick++;
+                }),
                 destinations: const [
                   NavigationDestination(
                     icon: Icon(Icons.home_outlined),
