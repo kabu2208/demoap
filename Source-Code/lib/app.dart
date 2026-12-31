@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'screens/damage_log_screen.dart';
 import 'screens/dashboard_screen.dart';
@@ -14,9 +15,34 @@ class RainWaterApp extends StatefulWidget {
 }
 
 class _RainWaterAppState extends State<RainWaterApp> {
+  static const _themeKey = 'app_theme_mode';
   ThemeMode _themeMode = ThemeMode.system;
   int _selectedIndex = 0;
   int _dashboardRefreshTick = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadThemeMode();
+  }
+
+  Future<void> _loadThemeMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(_themeKey);
+    if (!mounted || saved == null) return;
+    setState(() {
+      _themeMode = ThemeMode.values.firstWhere(
+        (m) => m.name == saved,
+        orElse: () => ThemeMode.system,
+      );
+    });
+  }
+
+  Future<void> _updateThemeMode(ThemeMode mode) async {
+    setState(() => _themeMode = mode);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_themeKey, mode.name);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +56,7 @@ class _RainWaterAppState extends State<RainWaterApp> {
       const GuideScreen(),
       SettingsScreen(
         themeMode: _themeMode,
-        onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+        onThemeModeChanged: _updateThemeMode,
       ),
     ];
 

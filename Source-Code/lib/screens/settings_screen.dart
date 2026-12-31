@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({
@@ -15,9 +16,29 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  static const _nameKey = 'profile_name';
+  static const _roleKey = 'profile_role';
+  static const _alertsKey = 'safety_alerts_enabled';
+
   String _userName = 'DamageVA User';
   String _userRole = 'Safety Inspector';
   bool _alertsEnabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPreferences();
+  }
+
+  Future<void> _loadPreferences() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _userName = prefs.getString(_nameKey) ?? _userName;
+      _userRole = prefs.getString(_roleKey) ?? _userRole;
+      _alertsEnabled = prefs.getBool(_alertsKey) ?? _alertsEnabled;
+    });
+  }
 
   Future<void> _editProfile() async {
     final formKey = GlobalKey<FormState>();
@@ -81,10 +102,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
 
     if (saved == true && mounted) {
+      final newName = nameController.text.trim();
+      final newRole = roleController.text.trim();
       setState(() {
-        _userName = nameController.text.trim();
-        _userRole = roleController.text.trim();
+        _userName = newName;
+        _userRole = newRole;
       });
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_nameKey, newName);
+      await prefs.setString(_roleKey, newRole);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Profile updated successfully')),
       );
@@ -229,7 +256,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 SwitchListTile(
                   value: _alertsEnabled,
-                  onChanged: (value) => setState(() => _alertsEnabled = value),
+                  onChanged: (value) async {
+                    setState(() => _alertsEnabled = value);
+                    final prefs = await SharedPreferences.getInstance();
+                    await prefs.setBool(_alertsKey, value);
+                  },
                   secondary: Icon(
                     Icons.notifications_active_outlined,
                     color: colors.primary,
