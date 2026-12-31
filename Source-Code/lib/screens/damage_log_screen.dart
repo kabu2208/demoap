@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'add_damage_record_screen.dart';
+
 class DamageRecord {
   const DamageRecord({
     required this.title,
@@ -7,6 +9,8 @@ class DamageRecord {
     required this.severity,
     required this.status,
     required this.location,
+    this.description = '',
+    this.category = 'Structural',
   });
 
   final String title;
@@ -14,41 +18,64 @@ class DamageRecord {
   final String severity;
   final String status;
   final String location;
+  final String description;
+  final String category;
 }
 
-class DamageLogScreen extends StatelessWidget {
+class DamageLogScreen extends StatefulWidget {
   const DamageLogScreen({super.key});
 
-  static const List<DamageRecord> _sampleRecords = [
-    DamageRecord(
+  @override
+  State<DamageLogScreen> createState() => _DamageLogScreenState();
+}
+
+class _DamageLogScreenState extends State<DamageLogScreen> {
+  final List<DamageRecord> _records = [
+    const DamageRecord(
       title: 'North Wall Crack',
       date: '31 Dec 2026',
       severity: 'High',
       status: 'Open',
       location: 'Block A · Floor 2',
+      category: 'Structural',
     ),
-    DamageRecord(
+    const DamageRecord(
       title: 'Roof Water Seepage',
       date: '29 Dec 2026',
       severity: 'Medium',
       status: 'In Progress',
       location: 'Main Terrace',
+      category: 'Plumbing',
     ),
-    DamageRecord(
+    const DamageRecord(
       title: 'Window Frame Dent',
       date: '26 Dec 2026',
       severity: 'Low',
       status: 'Resolved',
       location: 'Room 104',
+      category: 'Exterior',
     ),
-    DamageRecord(
+    const DamageRecord(
       title: 'Corridor Tile Chip',
       date: '22 Dec 2026',
       severity: 'Low',
       status: 'Resolved',
       location: 'Ground Floor Hall',
+      category: 'Interior',
     ),
   ];
+
+  Future<void> _openAddForm() async {
+    final newRecord = await Navigator.of(context).push<DamageRecord>(
+      MaterialPageRoute(builder: (_) => const AddDamageRecordScreen()),
+    );
+    if (newRecord != null && mounted) {
+      setState(() => _records.insert(0, newRecord));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Saved "${newRecord.title}"')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +101,7 @@ class DamageLogScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                '${_sampleRecords.length} Records',
+                '${_records.length} Records',
                 style: theme.textTheme.labelMedium?.copyWith(
                   color: colors.onPrimaryContainer,
                   fontWeight: FontWeight.w700,
@@ -84,12 +111,17 @@ class DamageLogScreen extends StatelessWidget {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openAddForm,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Add Record'),
+      ),
       body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        itemCount: _sampleRecords.length,
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
+        itemCount: _records.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          return _DamageRecordCard(record: _sampleRecords[index]);
+          return _DamageRecordCard(record: _records[index]);
         },
       ),
     );
