@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'damage_log_screen.dart';
 
 class AddDamageRecordScreen extends StatefulWidget {
-  const AddDamageRecordScreen({super.key});
+  const AddDamageRecordScreen({super.key, this.initialRecord});
+
+  final DamageRecord? initialRecord;
 
   @override
   State<AddDamageRecordScreen> createState() => _AddDamageRecordScreenState();
@@ -11,12 +13,15 @@ class AddDamageRecordScreen extends StatefulWidget {
 
 class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _descriptionController = TextEditingController();
-  final _locationController = TextEditingController();
+  late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
+  late final TextEditingController _locationController;
 
-  String _category = 'Structural';
-  String _severity = 'Medium';
+  late String _category;
+  late String _severity;
+  late String _status;
+
+  bool get _isEditing => widget.initialRecord != null;
 
   static const List<String> _categories = [
     'Structural',
@@ -26,6 +31,25 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
     'Interior',
     'Safety',
   ];
+
+  static const List<String> _statuses = [
+    'Open',
+    'In Progress',
+    'Resolved',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialRecord;
+    _titleController = TextEditingController(text: initial?.title ?? '');
+    _descriptionController =
+        TextEditingController(text: initial?.description ?? '');
+    _locationController = TextEditingController(text: initial?.location ?? '');
+    _category = initial?.category ?? 'Structural';
+    _severity = initial?.severity ?? 'Medium';
+    _status = initial?.status ?? 'Open';
+  }
 
   @override
   void dispose() {
@@ -53,13 +77,14 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
       'Nov',
       'Dec',
     ];
-    final formattedDate = '${now.day} ${months[now.month - 1]} ${now.year}';
+    final formattedDate = widget.initialRecord?.date ??
+        '${now.day} ${months[now.month - 1]} ${now.year}';
 
     final record = DamageRecord(
       title: _titleController.text.trim(),
       date: formattedDate,
       severity: _severity,
-      status: 'Open',
+      status: _status,
       location: _locationController.text.trim(),
       description: _descriptionController.text.trim(),
       category: _category,
@@ -76,7 +101,7 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Add Damage Record',
+          _isEditing ? 'Edit Damage Record' : 'Add Damage Record',
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
             letterSpacing: -0.3,
@@ -189,15 +214,38 @@ class _AddDamageRecordScreenState extends State<AddDamageRecordScreen> {
                 setState(() => _severity = selection.first);
               },
             ),
+            if (_isEditing) ...[
+              const SizedBox(height: 14),
+              DropdownButtonFormField<String>(
+                value: _status,
+                decoration: const InputDecoration(
+                  labelText: 'Status',
+                  prefixIcon: Icon(Icons.flag_outlined),
+                ),
+                items: _statuses
+                    .map(
+                      (status) => DropdownMenuItem(
+                        value: status,
+                        child: Text(status),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _status = value);
+                  }
+                },
+              ),
+            ],
             const SizedBox(height: 28),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
                 onPressed: _saveRecord,
-                icon: const Icon(Icons.save_rounded),
-                label: const Text(
-                  'Save Record',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                icon: Icon(_isEditing ? Icons.update_rounded : Icons.save_rounded),
+                label: Text(
+                  _isEditing ? 'Update Record' : 'Save Record',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 style: FilledButton.styleFrom(
                   backgroundColor: colors.primary,

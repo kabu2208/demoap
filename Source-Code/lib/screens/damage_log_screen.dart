@@ -77,6 +77,20 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
     }
   }
 
+  Future<void> _openEditForm(int index) async {
+    final updatedRecord = await Navigator.of(context).push<DamageRecord>(
+      MaterialPageRoute(
+        builder: (_) => AddDamageRecordScreen(initialRecord: _records[index]),
+      ),
+    );
+    if (updatedRecord != null && mounted) {
+      setState(() => _records[index] = updatedRecord);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Updated "${updatedRecord.title}"')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -121,7 +135,10 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
         itemCount: _records.length,
         separatorBuilder: (_, __) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          return _DamageRecordCard(record: _records[index]);
+          return _DamageRecordCard(
+            record: _records[index],
+            onTap: () => _openEditForm(index),
+          );
         },
       ),
     );
@@ -129,9 +146,10 @@ class _DamageLogScreenState extends State<DamageLogScreen> {
 }
 
 class _DamageRecordCard extends StatelessWidget {
-  const _DamageRecordCard({required this.record});
+  const _DamageRecordCard({required this.record, this.onTap});
 
   final DamageRecord record;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -164,8 +182,11 @@ class _DamageRecordCard extends StatelessWidget {
 
     return Card(
       margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -204,8 +225,9 @@ class _DamageRecordCard extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_right_rounded,
+                  Icons.edit_outlined,
                   color: colors.onSurfaceVariant,
+                  size: 20,
                 ),
               ],
             ),
@@ -236,6 +258,7 @@ class _DamageRecordCard extends StatelessWidget {
               ],
             ),
           ],
+        ),
         ),
       ),
     );
