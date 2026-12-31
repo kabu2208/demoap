@@ -22,6 +22,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   int _totalReports = 0;
   int _pendingReports = 0;
   int _resolvedReports = 0;
+  int _highCount = 0;
+  int _mediumCount = 0;
+  int _lowCount = 0;
 
   @override
   void initState() {
@@ -43,11 +46,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final resolved =
           records.where((r) => r.status == 'Resolved').length;
       final pending = records.length - resolved;
+      final high = records.where((r) => r.severity == 'High').length;
+      final medium = records.where((r) => r.severity == 'Medium').length;
+      final low = records.where((r) => r.severity == 'Low').length;
       if (!mounted) return;
       setState(() {
         _totalReports = records.length;
         _pendingReports = pending;
         _resolvedReports = resolved;
+        _highCount = high;
+        _mediumCount = medium;
+        _lowCount = low;
       });
     } catch (_) {
       // Keep current counts on platforms without SQLite support.
@@ -281,6 +290,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Severity Breakdown',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _SeverityBar(
+                    label: 'High',
+                    count: _highCount,
+                    total: _totalReports,
+                    color: Colors.red,
+                  ),
+                  const SizedBox(height: 8),
+                  _SeverityBar(
+                    label: 'Medium',
+                    count: _mediumCount,
+                    total: _totalReports,
+                    color: Colors.orange,
+                  ),
+                  const SizedBox(height: 8),
+                  _SeverityBar(
+                    label: 'Low',
+                    count: _lowCount,
+                    total: _totalReports,
+                    color: Colors.green,
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 26),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -376,6 +424,62 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
       ),
+    );
+  }
+}
+
+class _SeverityBar extends StatelessWidget {
+  const _SeverityBar({
+    required this.label,
+    required this.count,
+    required this.total,
+    required this.color,
+  });
+
+  final String label;
+  final int count;
+  final int total;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final ratio = total == 0 ? 0.0 : count / total;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: colors.onSurface,
+              ),
+            ),
+            Text(
+              '$count',
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: LinearProgressIndicator(
+            value: ratio,
+            minHeight: 8,
+            color: color,
+            backgroundColor: color.withValues(alpha: 0.14),
+          ),
+        ),
+      ],
     );
   }
 }
